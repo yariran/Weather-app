@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherFlow  - Professional Weather Application</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-wrapper">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+    </div>
+
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <div id="apiNotice" class="api-notice">
+        <div class="api-notice-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <h4>API Key Required</h4>
+                <p>Please add your OpenWeatherMap API key to script.js to enable live weather data</p>
+            </div>
+            <button onclick="this.parentElement.parentElement.style.display='none'">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading weather data...</p>
+        </div>
+    </div>
+
+    <div id="errorMessage" class="error-message">
+        <div class="error-content">
+            <i class="fas fa-exclamation-circle"></i>
+            <div class="error-text">
+                <h4>Something went wrong</h4>
+                <p id="errorText">Unable to fetch weather data. Please try again.</p>
+            </div>
+            <button id="errorClose" class="error-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>WeatherFlow Pro</h1>
+                    <p>Professional Weather Insights</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="themeBtn" class="icon-btn" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="refreshBtn" class="icon-btn" title="Refresh Data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button id="settingsBtn" class="icon-btn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="content-grid">
+            <div class="left-panel">
+                <div class="glass-card search-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-search"></i>
+                        Search Location
+                    </h3>
+                    <div class="search-wrapper">
+                        <div class="search-container">
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                class="search-input" 
+                                placeholder="Search for cities worldwide..."
+                                autocomplete="off"
+                            >
+                            <button id="searchBtn" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <div id="suggestions" class="suggestions"></div>
+                        <button id="locationBtn" class="btn btn-secondary location-btn">
+                            <i class="fas fa-location-arrow"></i>
+                            Use My Location
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Current Weather -->
+                <div class="glass-card current-weather">
+                    <div class="location-info">
+                        <h2 class="city-name">
+                            <span id="cityName">London</span>
+                            <i class="fas fa-map-marker-alt"></i>
+                        </h2>
+                        <p class="datetime" id="datetime"></p>
+                    </div>
+
+                    <div class="temp-display">
+                        <div class="main-temp" id="mainTemp">22°</div>
+                        <img id="weatherIcon" class="weather-icon-main" src="https://openweathermap.org/img/wn/01d@4x.png" alt="Weather Icon">
+                        <p class="weather-desc" id="weatherDesc">Clear Sky</p>
+                        <p class="feels-like">Feels like <span id="feelsLike">25°C</span></p>
+                    </div>
+
+                    <div class="unit-toggle">
+                        <button class="unit-btn active" data-unit="celsius">°C</button>
+                        <button class="unit-btn" data-unit="fahrenheit">°F</button>
+                    </div>
+
+                    <div class="weather-details-grid">
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <p class="detail-label">Visibility</p>
+                            <p class="detail-value" id="visibility">10 km</p>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <p class="detail-label">Humidity</p>
+                            <p class="detail-value" id="humidity">65%</p>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <p class="detail-label">Wind Speed</p>
+                            <p class="detail-value" id="windSpeed">12 km/h</p>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-thermometer-half"></i>
+                            </div>
+                            <p class="detail-label">Pressure</p>
+                            <p class="detail-value" id="pressure">1013 hPa</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="glass-card highlights-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-star"></i>
+                        Today's Highlights
+                    </h3>
+                    <div class="highlights-grid">
+                        <div class="highlight-card uv-index">
+                            <div class="highlight-header">
+                                <i class="fas fa-sun"></i>
+                                <span>UV Index</span>
+                            </div>
+                            <div class="highlight-content">
+                                <div class="uv-value" id="uvIndex">3</div>
+                                <div class="uv-status" id="uvStatus">Moderate</div>
+                                <div class="uv-bar">
+                                    <div class="uv-progress" id="uvProgress"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="highlight-card wind-status">
+                            <div class="highlight-header">
+                                <i class="fas fa-wind"></i>
+                                <span>Wind Status</span>
+                            </div>
+                            <div class="highlight-content">
+                                <div class="wind-speed-large" id="windSpeedLarge">12</div>
+                                <div class="wind-unit">km/h</div>
+                                <div class="wind-direction">
+                                    <div class="compass" id="compass">
+                                        <div class="compass-arrow" id="compassArrow"></div>
+                                    </div>
+                                    <span id="windDirection">NE</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="highlight-card sunrise-sunset">
+                            <div class="highlight-header">
+                                <i class="fas fa-sun"></i>
+                                <span>Sunrise & Sunset</span>
+                            </div>
+                            <div class="highlight-content">
+                                <div class="sun-times">
+                                    <div class="sun-time">
+                                        <i class="fas fa-sunrise"></i>
+                                        <div>
+                                            <span class="time-label">Sunrise</span>
+                                            <span class="time-value" id="sunrise">6:20 AM</span>
+                                        </div>
+                                    </div>
+                                    <div class="sun-time">
+                                        <i class="fas fa-sunset"></i>
+                                        <div>
+                                            <span class="time-label">Sunset</span>
+                                            <span class="time-value" id="sunset">7:35 PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="highlight-card air-quality">
+                            <div class="highlight-header">
+                                <i class="fas fa-leaf"></i>
+                                <span>Air Quality</span>
+                            </div>
+                            <div class="highlight-content">
+                                <div class="aqi-value" id="aqiValue">42</div>
+                                <div class="aqi-status" id="aqiStatus">Good</div>
+                                <div class="aqi-bar">
+                                    <div class="aqi-progress" id="aqiProgress"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card forecast-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-calendar-week"></i>
+                        7-Day Forecast
+                    </h3>
+                    <div class="forecast-grid" id="forecastGrid">
+                    </div>
+                </div>
+
+                <div class="glass-card hourly-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-clock"></i>
+                        24-Hour Forecast
+                    </h3>
+                    <div class="hourly-scroll" id="hourlyForecast">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
